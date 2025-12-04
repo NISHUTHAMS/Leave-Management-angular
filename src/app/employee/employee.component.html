@@ -1,118 +1,169 @@
 <div class="employee-container">
-  <div class="title-bar">
+  <div class="title-bar d-flex justify-content-between align-items-center mb-3">
     <h3>Employee Management</h3>
     <button class="btn btn-primary" (click)="openModel()">
-        <i class="fas fa-plus me-2"></i>Add Employee</button>
+      <i class="fas fa-plus me-2"></i>Add Employee
+    </button>
   </div>
 
-  <div class="card">
-    <h3 class="section-title">Employee List</h3>
+  <div class="card p-3">
+    <h4 class="mb-3">Employee List</h4>
 
-    <table class="employee-table">
-      <thead>
+    <table class="table table-bordered table-striped">
+      <thead class="table-dark">
         <tr>
           <th>ID</th>
           <th>Name</th>
           <th>Email</th>
           <th>Contact</th>
           <th>Department</th>
-          
           <th>Actions</th>
         </tr>
       </thead>
-
       <tbody>
-
-        @for (item of employeeList; track $index) {
-  <tr>
-    <td>{{ $index+1 }}</td>
-    <td>{{ item.employeeName }}</td>
-    <td>{{ item.emailId }}</td>
-    <td>{{ item.contactNo }}</td>
-    <td>{{ item.deptName }}</td>
-   
-  <td>
-
-<button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal"data-bs-target="#editEmployeeModal">
-<i class="fa fa-edit"></i> Edit
-</button>
-
-<button class="btn btn-sm btn-danger">
-<i class="fas fa-trash"></i> Delete
-</button>
-
-  </td>
-          
+        <tr *ngFor="let item of employeeList">
+          <td>{{ item.employeeId }}</td>
+          <td>{{ item.employeeName }}</td>
+          <td>{{ item.emailId }}</td>
+          <td>{{ item.contactNo }}</td>
+          <td>{{ item.deptName }}</td>
+          <td>
+            <button class="btn btn-sm btn-warning me-1" (click)="openEdit(item)">
+              <i class="fa fa-edit"></i> Edit
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="onDeleteEmployee(item.employeeId)">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </td>
         </tr>
-        }
-       
       </tbody>
     </table>
   </div>
 </div>
 
-
-<!-- Add Employee Modal -->
-<div class="modal " #newModal tabindex="-1">
+<!-- ADD EMPLOYEE MODAL -->
+<div class="modal fade" tabindex="-1" #newModal>
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
 
       <div class="modal-header">
         <h5 class="modal-title">Add Employee</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" (click)="closeModel()"></button>
       </div>
 
       <div class="modal-body">
-        <label> Employee Name</label>
-        <input type="text"[(ngModel)]="employeeObj.employeeName" name = "employeeName"  class="form-control mb-2">
+        <div class="mb-2">
+          <label>Employee Name</label>
+          <input type="text" [(ngModel)]="employeeObj.employeeName" class="form-control">
+        </div>
 
-        <label>Contact Number</label>
-        <input type="text" [(ngModel)]="employeeObj.contactNo" name="contactNo" class="form-control mb-2">
+        <div class="mb-2">
+          <label>Contact Number</label>
+          <input type="text" [(ngModel)]="employeeObj.contactNo" class="form-control">
+        </div>
 
-        <label>Email Id</label>
-        <input type="text" [(ngModel)]="employeeObj.emailId" name="emailId" class="form-control mb-2">
+        <div class="mb-2">
+          <label>Email Id</label>
+          <input type="text" [(ngModel)]="employeeObj.emailId" class="form-control">
+        </div>
 
+        <div class="mb-2">
+          <label>Password</label>
+          <input type="text" [(ngModel)]="employeeObj.password" class="form-control">
+        </div>
 
-        <label>Password</label>
-        <input type="text"[(ngModel)]="employeeObj.password" name="password" class="form-control mb-2">
+        <div class="mb-2">
+          <label>Department</label>
+          <select [(ngModel)]="employeeObj.deptId" class="form-control">
+            <option [ngValue]="0" disabled>Select Department</option>
+            <option *ngFor="let item of deptList$ | async" [ngValue]="item.deptId">{{ item.deptName }}</option>
+          </select>
+        </div>
 
-        
-        <label>Department</label>
-        <select  [(ngModel)]="employeeObj.deptId"  name="deptId" class="form-control mb-2">
-          <option value="" disabled selected>Select Department</option>
-          @for (item of deptList$ | async; track $index){
-                 <option [value]="item.deptId">{{item.deptName}}</option>
-          }
-          <option>IT</option>
-          <option>HR</option>
-          <option>Finance</option>
-          <option>Marketing</option>
-        </select>
+        <div class="mb-2">
+          <label>Gender</label>
+          <select [(ngModel)]="employeeObj.gender" class="form-control">
+            <option value="" disabled>Select Gender</option>
+            <option [value]="'Male'">Male</option>
+            <option [value]="'Female'">Female</option>
+            <option [value]="'Other'">Other</option>
+          </select>
+        </div>
 
-        <label>Gender</label>
-        <select [(ngModel)]="employeeObj.gender" name="gender" class="form-control mb-2">
-          <option value="" disabled selected>Select Gender</option>
-          <option>Male</option>
-          <option>Female</option>
-          <option>Other</option>
-        </select>
-
-        <label>Role</label>
-<select [(ngModel)]="employeeObj.role" name="role" class="form-control mb-2">
-  <option value="" disabled selected>Select Role</option>
-
-  @for (item of roleList$ | async; track $index) {
-    <option>{{ item }}</option>
-  }
-</select>
-
-
-
+        <div class="mb-2">
+          <label>Role</label>
+          <select [(ngModel)]="employeeObj.role" class="form-control">
+            <option value="" disabled>Select Role</option>
+            <option *ngFor="let item of roleList$ | async" [value]="item">{{ item }}</option>
+          </select>
+        </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeModel()">Cancel</button>
-        <button type="button" class="btn btn-primary" (click)="onSaveEmployee()">Add Employee</button>
+        <button class="btn btn-secondary" (click)="closeModel()">Cancel</button>
+        <button class="btn btn-primary" (click)="onSaveEmployee()">Add Employee</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EDIT EMPLOYEE MODAL -->
+<div class="modal fade" tabindex="-1" #editModal>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Employee</h5>
+        <button type="button" class="btn-close" (click)="closeEdit()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-2">
+          <label>Employee Name</label>
+          <input type="text" [(ngModel)]="editObj.employeeName" class="form-control">
+        </div>
+
+        <div class="mb-2">
+          <label>Contact Number</label>
+          <input type="text" [(ngModel)]="editObj.contactNo" class="form-control">
+        </div>
+
+        <div class="mb-2">
+          <label>Email Id</label>
+          <input type="text" [(ngModel)]="editObj.emailId" class="form-control">
+        </div>
+
+        <div class="mb-2">
+          <label>Department</label>
+          <select [(ngModel)]="editObj.deptId" class="form-control">
+            <option [ngValue]="0" disabled>Select Department</option>
+            <option *ngFor="let item of deptList$ | async" [ngValue]="item.deptId">{{ item.deptName }}</option>
+          </select>
+        </div>
+
+        <div class="mb-2">
+          <label>Role</label>
+          <select [(ngModel)]="editObj.role" class="form-control">
+            <option value="" disabled>Select Role</option>
+            <option *ngFor="let item of roleList$ | async" [value]="item">{{ item }}</option>
+          </select>
+        </div>
+
+        <div class="mb-2">
+          <label>Gender</label>
+          <select [(ngModel)]="editObj.gender" class="form-control">
+            <option value="" disabled>Select Gender</option>
+            <option [value]="'Male'">Male</option>
+            <option [value]="'Female'">Female</option>
+            <option [value]="'Other'">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeEdit()">Cancel</button>
+        <button class="btn btn-primary" (click)="updateEmployee()">Update</button>
       </div>
 
     </div>

@@ -1,1 +1,214 @@
-<p>leave works!</p>
+<div class="leave-container">
+
+  <h2 class="page-title mb-3">Leave Management</h2>
+
+  <!-- ⭐ TOP: TABS + ADD BUTTON -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+
+    <ul class="nav nav-tabs">
+
+      <li class="nav-item">
+        <button
+          class="nav-link"
+          [ngClass]="currentTabName === 'myLeave' ? 'active' : ''"
+          (click)="changeTab('myLeave')">
+          My Leaves
+        </button>
+      </li>
+
+      <li class="nav-item">
+        <button
+          class="nav-link"
+          [ngClass]="currentTabName === 'leaveRequest' ? 'active' : ''"
+          (click)="changeTab('leaveRequest')">
+          Leave Request
+        </button>
+      </li>
+
+    </ul>
+
+    <button class="btn btn-primary" (click)="openModel()">
+      A Leave Request
+    </button>
+
+  </div>
+
+
+  <!-- ⭐ TAB CONTENT -->
+  <div class="tab-content">
+
+    <!-- ⭐ TAB : MY LEAVES -->
+    <div *ngIf="currentTabName === 'myLeave'" class="tab-pane fade show active">
+
+      <div class="card shadow">
+
+        <div class="card-header">
+          <h6 class="m-0 font-weight-bold text-primary">Pending Approval</h6>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+
+            <table class="table table-hover table-bordered">
+              <thead class="table-dark">
+                <tr>
+                  <th>Leave ID</th>
+                  <th>Employee</th>
+                  <th>Leave Type</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Days</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let item of leaveList; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.employeeName }}</td>
+                  <td>{{ item.leaveType }}</td>
+                  <td>{{ item.fromDate | date }}</td>
+                  <td>{{ item.toDate | date }}</td>
+                  <td>{{ item.noOfDays }}</td>
+
+                  <td>
+                    <span class="badge bg-warning" *ngIf="item.isApproved === null">Pending</span>
+                    <span class="badge bg-success" *ngIf="item.isApproved === true">Approved</span>
+                    <span class="badge bg-danger" *ngIf="item.isApproved === false">Rejected</span>
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- ⭐ TAB : PENDING LEAVE REQUESTS -->
+    <div *ngIf="currentTabName === 'leaveRequest'" class="tab-pane fade show active">
+
+      <div class="card shadow">
+
+        <div class="card-header">
+          <h6 class="m-0 font-weight-bold text-primary">Pending Leave Requests</h6>
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+
+            <table class="table table-hover table-bordered">
+              <thead class="table-dark">
+                <tr>
+                  <th>Leave ID</th>
+                  <th>Employee</th>
+                  <th>Type</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Days</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let item of pendingList; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.employeeName }}</td>
+                  <td>{{ item.leaveType }}</td>
+                  <td>{{ item.fromDate | date }}</td>
+                  <td>{{ item.toDate | date }}</td>
+                  <td>{{ item.noOfDays }}</td>
+
+                  <td>
+                    <button class="btn btn-success btn-sm me-2" (click)=" ApproveLeave(item.leaveId)">
+                      Approve
+                    </button>
+
+                    <button class="btn btn-danger btn-sm" (click)="RejectLeave(item.leaveId)">
+                      Reject
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ⭐ ADD LEAVE MODAL -->
+<div class="modal fade" tabindex="-1" #addLeaveModal id="addLeaveModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Add Leave Request</h5>
+        <button class="btn-close" (click)="closeModel()"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <form [formGroup]="leaveForm">
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Leave Type</label>
+              <select class="form-select" formControlName="leaveType">
+                <option value="">Select Leave Type</option>
+                <option>Sick Leave</option>
+                <option>Annual Leave</option>
+                <option>Personal Leave</option>
+                <option>Emergency Leave</option>
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">From Date</label>
+              <input type="date" class="form-control" formControlName="fromDate">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">To Date</label>
+              <input type="date" class="form-control" formControlName="toDate">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Number of Days</label>
+              <input type="number" class="form-control" formControlName="noOfDays">
+            </div>
+
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Reason / Details</label>
+            <textarea class="form-control" rows="3" formControlName="details"></textarea>
+          </div>
+
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModel()">Cancel</button>
+        <button class="btn btn-primary" (click)="Onsave()">Add Leave</button>
+      </div>
+
+    </div>
+  </div>
+</div>

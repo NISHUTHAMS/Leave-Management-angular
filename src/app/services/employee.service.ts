@@ -1,38 +1,76 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { APIResponceModel } from '../model/Employee.model';
+import { APIResponseModel } from '../model/Employee.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class EmployeeService {
 
-  constructor(private http : HttpClient) { }
+  private baseUrl = "https://freeapi.miniprojectideas.com/api/EmployeeLeave";
 
-  onlogin(obj:any){
-    return this.http.post("https://freeapi.miniprojectideas.com/api/EmployeeLeave/Login",obj)
+  constructor(private http: HttpClient) { }
+
+  
+  onlogin(obj: any) {
+    return this.http.post(`${this.baseUrl}/Login`, obj);
+  }
+
+  
+  getAllEmployees(): Observable<APIResponseModel> {
+    return this.http.get<APIResponseModel>(`${this.baseUrl}/GetEmployees`);
+  }
+
+  getDept(): Observable<any[]> {
+    return this.http.get(`${this.baseUrl}/GetDepartments`).pipe(
+      map((res: any) => res.data)
+    );
+  }
+
+  getRole(): Observable<any[]> {
+    return this.http.get(`${this.baseUrl}/GetAllRoles`).pipe(
+      map((res: any) => res.data)
+    );
+  }
+
+  onSaveNewEmp(obj: any) {
+    return this.http.post(`${this.baseUrl}/CreateEmployee`, obj);
+  }
+
+  updateEmployee(obj: any) {
+    return this.http.put(`${this.baseUrl}/UpdateEmployee`, obj);
+  }
+
+  
+  deleteEmployee(empId: number) {
     
+    return this.http.delete(`${this.baseUrl}/DeleteEmployee?id=${empId}`);
   }
 
-  getAllEmployees() :Observable<APIResponceModel>{
-    return this.http.get <APIResponceModel>("https://freeapi.miniprojectideas.com/api/EmployeeLeave/GetEmployees");
+  
+  GetAllLeaves(): Observable<APIResponseModel> {
+    return this.http.get<APIResponseModel>(`${this.baseUrl}/GetAllLeaves`);
   }
 
-  getDept(){
-    return this.http.get("https://freeapi.miniprojectideas.com/api/EmployeeLeave/GetDepartments").pipe (
-      map((res:any)=>res.data)
-      );
+  onAddLeave(data: any) {
+    return this.http.post(`${this.baseUrl}/AddLeave`, data);
   }
 
-  getRole(){
-    return this.http.get("https://freeapi.miniprojectideas.com/api/EmployeeLeave/GetAllRoles").pipe (
-      map((res:any)=>res.data)
-      );
+  getAlleavesByEmpId(empId: number): Observable<APIResponseModel> {
+    return this.http.get<APIResponseModel>(`${this.baseUrl}/GetAllLeavesByEmployeeId?id=${empId}`);
   }
 
-  onSaveNewEmp(obj:any){
-    return this.http.post("https://freeapi.miniprojectideas.com/api/EmployeeLeave/CreateEmployee",obj)
-    
+  GetLeavesForApprovalBySuperwiserId(empId: number): Observable<APIResponseModel> {
+    return this.http.get<APIResponseModel>(`${this.baseUrl}/GetLeavesForApprovalBySuperwiserId?id=${empId}`);
   }
+
+  ApproveLeave(leaveId: number): Observable<APIResponseModel> {
+    return this.http.get<APIResponseModel>(`${this.baseUrl}/ApproveLeave?id=${leaveId}`);
+  }
+
+  RejectLeave(leaveId: number): Observable<APIResponseModel> {
+    return this.http.get<APIResponseModel>(`${this.baseUrl}/RejectLeave?id=${leaveId}`);
+  }
+
 }
