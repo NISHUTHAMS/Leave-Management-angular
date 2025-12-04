@@ -99,7 +99,7 @@ export class EmployeeComponent implements OnInit {
   }
 
   updateEmployee() {
-    console.log('Updating employee:', this.editObj); // Debug
+    console.log('Updating employee:', this.editObj); 
 
     this.employeeService.updateEmployee(this.editObj).subscribe({
       next: (res: any) => {
@@ -127,7 +127,7 @@ export class EmployeeComponent implements OnInit {
 
         if (res.result) {
           alert("Employee Deleted Successfully");
-          this.getEmployees(); // Refresh table
+          this.getEmployees(); 
         } else {
           alert("Delete failed: " + res.message);
         }
